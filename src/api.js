@@ -41,6 +41,16 @@ export async function publicFetch(path) {
   catch (error) { throw connectionError(error); }
 }
 
+export async function publicFetchWithHeaders(path, headers, { method = 'GET', body } = {}) {
+  try {
+    return await readResponse(await fetch(`${API_BASE}${path}`, {
+      method, cache: 'no-store',
+      headers: { ...headers, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    }));
+  } catch (error) { throw connectionError(error); }
+}
+
 // Demo workflow endpoints use an isolated in-memory store and intentionally do
 // not create a Firebase guest capability or send Firebase credentials.
 export async function demoFetch(path, options = {}) {

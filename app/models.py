@@ -122,6 +122,7 @@ class SlotOut(BaseModel):
     physical_status: PhysicalStatus = PhysicalStatus.UNKNOWN
     reserved_until: Optional[int] = None  # epoch ms
     updated_at: Optional[int] = None
+    needs_verification: bool = False
 
 
 # ---------- Vehicles ----------
@@ -286,12 +287,14 @@ class CameraRegister(StrictModel):  # deliberately NO url / credential fields
     camera_id: IdStr
     facility_id: IdStr
     name: Optional[NameStr] = None
+    role: Optional[str] = Field(default=None, pattern="^(entrance|inner|exit)$")
 
 
 class CameraOut(BaseModel):
     camera_id: str
     facility_id: str
     name: Optional[str] = None
+    role: Optional[str] = None
     status: CameraStatus
     last_heartbeat: Optional[int] = None
 

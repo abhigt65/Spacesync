@@ -63,6 +63,7 @@ def public_view(slot: dict) -> dict:
         "column": slot.get("column"),
         "status": status,
         "is_demo": bool(slot.get("is_demo", False)),
+        "needs_verification": bool(slot.get("needs_verification", False)),
         "reserved_until": slot.get("reserved_until")
         if status == "Reserved" and not slot.get("booking_in_use") else None,
         "updated_at": slot.get("updated_at") or now,

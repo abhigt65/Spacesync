@@ -13,7 +13,7 @@ from .background import demo_sweeper_loop, sweeper_loop
 from .config import get_settings
 from .errors import AppError
 from .firebase_client import init_firebase
-from .routers import admin, allocations, bookings, demo, detection, guest, public, vehicles
+from .routers import admin, allocations, bookings, demo, detection, guest, public, vehicles, visits
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("parkvision")
@@ -48,7 +48,8 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware, allow_origins=settings.cors_list, allow_credentials=False,
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
-    allow_headers=["Authorization", "Content-Type", "X-Detector-Key", "X-ParkVision-Guest"],
+    allow_headers=["Authorization", "Content-Type", "X-Detector-Key", "X-ParkVision-Guest",
+                   "X-Operator-Key", "X-Visit-Token"],
 )
 
 
@@ -59,12 +60,13 @@ async def keep_live_database_apis_disabled_in_demo(request: Request, call_next):
     if (get_settings().parking_mode.lower() != "firebase"
             and path.startswith("/api/v1/")
             and not path.startswith("/api/v1/demo/")
-            and path != "/api/v1/vehicles/detect-number-plate"):
+            and path not in ("/api/v1/vehicles/detect-number-plate", "/api/v1/system", "/api/v1/health")):
         return JSONResponse(status_code=503, content={"error": {
             "code": "demo_mode", "message": "Firebase-backed API is disabled while ParkVision is in Demo mode."}})
     return await call_next(request)
 
-for r in (public.router, vehicles.router, bookings.router, allocations.router, guest.router, admin.router, detection.router, demo.router):
+for r in (public.router, vehicles.router, bookings.router, allocations.router, guest.router, admin.router, detection.router, demo.router,
+          visits.public, visits.devices, visits.operator):
     app.include_router(r, prefix="/api/v1")
 
 

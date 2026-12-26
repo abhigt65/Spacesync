@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import { useParking } from '../context/ParkingContext';
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, Video, Car, MapPin, CalendarCheck, History, Menu, X, ParkingSquare } from 'lucide-react';
+import { LayoutDashboard, Video, Car, MapPin, History, Menu, X, ParkingSquare } from 'lucide-react';
 
 const links = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/live', label: 'Live Parking', icon: Video },
-  { to: '/allocate', label: 'Auto / Manual Park', icon: ParkingSquare },
-  { to: '/park', label: 'Vehicle Parking', icon: Car },
+  { to: '/vehicles', label: 'Vehicles', icon: Car },
   { to: '/find', label: 'Find My Vehicle', icon: MapPin },
-  { to: '/booking', label: 'Booking', icon: CalendarCheck },
-  { to: '/activity', label: 'Activity', icon: History },
+  { to: '/activity', label: 'Parking History', icon: History },
 ];
+const CONNECTION = {
+  demo: ['bg-amber-400', 'Demo simulation'],
+  firebase: ['bg-emerald-400', 'Backend connected'],
+  offline: ['bg-red-400', 'Backend unreachable'],
+};
 
 const Brand = () => (
   <div className="flex items-center gap-2.5">
@@ -22,8 +25,8 @@ const Brand = () => (
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
-  const { activeAllocation } = useParking();
-  const findVehiclePath = activeAllocation?.registration_number
+  const { activeAllocation, mode } = useParking();
+  const findVehiclePath = mode === 'demo' && activeAllocation?.registration_number
     ? `/find?vehicle=${encodeURIComponent(activeAllocation.registration_number)}`
     : '/find';
   return (
@@ -41,12 +44,9 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto rounded-xl border border-white/10 bg-white/5 p-3">
-          <p className="text-xs text-slate-400">Data connection</p>
-          <p className="mt-1 flex items-center gap-2 text-xs font-semibold text-amber-300">
-            <span className="h-2 w-2 rounded-full bg-amber-400" />
-            Demo simulator · local data
-          </p>
+        <div className="mt-auto space-y-3 text-sm">
+          <NavLink to="/operator" onClick={() => setOpen(false)} className="block text-slate-400 hover:text-white">Staff console</NavLink>
+          <p className="flex items-center gap-2 text-slate-300"><span className={`h-2 w-2 rounded-full ${CONNECTION[mode][0]}`} />{CONNECTION[mode][1]}</p>
         </div>
       </aside>
 

@@ -72,6 +72,19 @@ def require_admin(user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
     return user
 
 
+def verify_operator(x_operator_key: Optional[str] = Header(default=None)) -> None:
+    """Staff console access. Fails closed when no key is configured."""
+    keys = get_settings().operator_key_list
+    if not keys:
+        raise ServiceUnavailable("Operator access is not configured (set OPERATOR_API_KEYS)")
+    supplied = (x_operator_key or "").encode()
+    ok = False
+    for k in keys:
+        ok |= hmac.compare_digest(supplied, k.encode())
+    if not ok:
+        raise Unauthorized("Invalid operator key")
+
+
 def verify_detector(x_detector_key: Optional[str] = Header(default=None)) -> None:
     """Machine-to-machine auth for the YOLO/OpenCV service (shared secret, constant-time compare)."""
     keys = get_settings().detector_key_list

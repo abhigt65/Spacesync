@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        navy: { 700: '#16244f', 800: '#0f1a3d', 900: '#0a1128' },
+        navy: { 700: '#1b2742', 800: '#0d1528', 900: '#080e1c' },
       },
     },
   },

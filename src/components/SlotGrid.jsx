@@ -1,4 +1,4 @@
-import { Car, WifiOff, Check, Radio } from 'lucide-react';
+import { Car, WifiOff, Check } from 'lucide-react';
 import { STATUS } from '../data/mockData';
 
 /** Interactive parking bay grid with a moving vehicle in the driving lane. */
@@ -33,14 +33,8 @@ export default function SlotGrid({ slots, selectedId, onSelect }) {
       <div className="parking-road relative my-3 flex h-14 items-center justify-center overflow-hidden rounded-lg border-y border-white/10">
         <div className="road-center-line" />
         <span className="relative z-10 rounded bg-[#08142b]/90 px-3 py-1 text-[9px] font-semibold tracking-[0.35em] text-slate-400">DRIVING LANE</span>
-        <div className="road-vehicle" aria-hidden="true"><Car size={23} /></div>
-        <div className="road-sensor"><Radio size={13} /></div>
       </div>
       {row(1)}
-      <div className="mt-3 flex items-center justify-between text-[10px] text-slate-500">
-        <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> SENSOR FEED ACTIVE</span>
-        <span>VEHICLE FLOW SIMULATED</span>
-      </div>
     </div>
   );
 }

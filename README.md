@@ -250,3 +250,6 @@ The guest capability is stored in this browser so the visitor can retrieve their
 
 Configure a real facility's route geometry with the admin-only `PATCH /api/v1/admin/facilities/{facility_id}/navigation-layout` endpoint. The payload fields are `zone_order`, `entrance_zone`, `aisle_start_x`, `ramp_x`, `aisle_y`, `floor_spacing`, `slot_center_x`, `column_spacing`, and `bay_approach_offset`. These are layout units used by the virtual simulator, not metres. The built-in `MALL-01` demo facility has a marked demo route layout. The simulator draws the aisle and connected-ramp route, but this is not indoor GPS navigation; confirm the route geometry against the physical facility before using it for real drivers. Camera hardware/YOLO is still needed to change a reserved bay to physically Occupied when a vehicle arrives.
 
+
+## Automatic parking upgrade
+See `UPGRADE_REPORT.md` for setup, API and limits.

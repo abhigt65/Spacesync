@@ -21,7 +21,7 @@ def register_camera(data: CameraRegister) -> dict:
     if not db.reference(f"facilities/{data.facility_id}").get():
         raise NotFound("Facility not found")
     rec = clean({"camera_id": data.camera_id, "facility_id": data.facility_id,
-                 "name": data.name, "status": "unknown", "created_at": now_ms()})
+                 "name": data.name, "role": data.role, "status": "unknown", "created_at": now_ms()})
 
     def fn(cur):
         if cur:

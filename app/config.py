@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     auth_check_revoked: bool = False
 
     detector_api_keys: str = ""
+    operator_api_keys: str = ""
     detection_min_confidence: float = 0.6
     detection_max_clock_skew_seconds: int = 300
     camera_timeout_seconds: int = 60
@@ -38,6 +39,10 @@ class Settings(BaseSettings):
     def detector_key_list(self) -> list[str]:
         # keys shorter than 32 chars are ignored (fail closed)
         return [k.strip() for k in self.detector_api_keys.split(",") if len(k.strip()) >= 32]
+
+    @property
+    def operator_key_list(self) -> list[str]:
+        return [k.strip() for k in self.operator_api_keys.split(",") if len(k.strip()) >= 32]
 
     @property
     def is_production(self) -> bool:

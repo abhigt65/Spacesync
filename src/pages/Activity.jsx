@@ -1,32 +1,23 @@
 import { useState } from 'react';
-import { useParking } from '../context/ParkingContext';
+import { useSite } from '../site';
 import PageHeader from '../components/PageHeader';
-import ActivityList from '../components/ActivityList';
-
-const FILTERS = {
-  all: { label: 'All', types: null },
-  parking: { label: 'Parking', types: ['parked', 'left'] },
-  reservations: { label: 'Reservations', types: ['reserved', 'cancelled'] },
-};
+import Events from '../components/Events';
 
 export default function Activity() {
-  const { activity } = useParking();
-  const [filter, setFilter] = useState('all');
-  const { types } = FILTERS[filter];
-  const items = types ? activity.filter((a) => types.includes(a.type)) : activity;
-
+  const site = useSite();
+  const [kind, setKind] = useState('all');
+  const kinds = [...new Set(site.activity.map((a) => a.kind))];
   return (
     <>
-      <PageHeader title="Activity" subtitle="Recent parking and reservation events" />
-      <div className="mb-4 flex gap-2">
-        {Object.entries(FILTERS).map(([k, f]) => (
-          <button key={k} onClick={() => setFilter(k)}
-            className={`rounded-xl px-4 py-2 text-sm font-medium transition ${filter === k ? 'bg-cyan-400 text-navy-900' : 'bg-white/5 text-slate-300 hover:bg-white/10'}`}>
-            {f.label}
-          </button>
-        ))}
-      </div>
-      <section className="card p-5"><ActivityList items={items} /></section>
+      <PageHeader title="Parking history" subtitle={site.mode === 'demo' ? 'Simulated events.' : 'The latest 100 events. Number plates are only shown to staff.'}
+        action={kinds.length > 1 && (
+          <select className="input w-auto" aria-label="Filter by event" value={kind} onChange={(e) => setKind(e.target.value)}>
+            <option value="all">All events</option>
+            {kinds.map((k) => <option key={k} value={k}>{k.replace('_', ' ')}</option>)}
+          </select>
+        )} />
+      {site.error && <p role="alert" className="notice">{site.error}</p>}
+      <div className="max-w-3xl"><Events items={site.activity.filter((a) => kind === 'all' || a.kind === kind)} /></div>
     </>
   );
 }

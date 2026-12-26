@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { generateSlots, seedActivity } from '../data/mockData';
 import { formatPlate, normalizePlate } from '../utils';
-import { demoFetch } from '../api';
+import { demoFetch, publicFetch } from '../api';
 
 const Ctx = createContext(null);
 export const useParking = () => useContext(Ctx);
@@ -21,7 +21,15 @@ export function ParkingProvider({ children }) {
   const [bookings, setBookings] = useState(restoreDemo && Array.isArray(saved.bookings) ? saved.bookings : []);
   const [activeAllocation, setActiveAllocation] = useState(restoreDemo ? saved.activeAllocation : null);
   const [selectedId, setSelectedId] = useState(null);
-  const connectionMode = 'demo';
+  // Which backend is running: 'demo', 'firebase', 'offline' (never silently demo) or null while asking.
+  const [mode, setMode] = useState(null);
+  useEffect(() => {
+    let timer;
+    const ask = () => publicFetch('/api/v1/system').then((r) => setMode(r.mode))
+      .catch(() => { setMode('offline'); timer = setTimeout(ask, 5000); });
+    ask();
+    return () => clearTimeout(timer);
+  }, []);
   const [simulationRunning, setSimulationRunning] = useState(restoreDemo ? saved.simulationRunning : true);
 
   // Save to the browser so the demo survives a page refresh
@@ -41,7 +49,7 @@ export function ParkingProvider({ children }) {
   const live = useRef({});
   live.current = { slots, selectedId, myVehicle };
   useEffect(() => {
-    if (!simulationRunning) return undefined;
+    if (!simulationRunning || mode !== 'demo') return undefined;
     const timer = setInterval(() => {
       const { slots, selectedId, myVehicle } = live.current;
       const pool = slots.filter(
@@ -59,7 +67,7 @@ export function ParkingProvider({ children }) {
       }
     }, 9000);
     return () => clearInterval(timer);
-  }, [log, patchSlot, simulationRunning]);
+  }, [log, patchSlot, simulationRunning, mode]);
 
   const stats = useMemo(() => {
     const count = (k) => slots.filter((s) => s.status === k).length;
@@ -201,6 +209,6 @@ export function ParkingProvider({ children }) {
     setMyVehicle(null); setBookings([]); setActiveAllocation(null); setSelectedId(null);
   };
 
-  const value = { slots, stats, activity, myVehicle, bookings, activeAllocation, selectedId, connectionMode, simulationRunning, setSimulationRunning, setSelectedId, parkVehicle, leaveSlot, reserveSlot, cancelBooking, applyAllocation, completeAllocation, clearAllocation, leaveAllocation, resetDemo };
+  const value = { slots, stats, activity, myVehicle, bookings, activeAllocation, selectedId, mode, simulationRunning, setSimulationRunning, setSelectedId, parkVehicle, leaveSlot, reserveSlot, cancelBooking, applyAllocation, completeAllocation, clearAllocation, leaveAllocation, resetDemo };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

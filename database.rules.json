@@ -14,6 +14,8 @@
     "slots":            { ".indexOn": ["facility_id", "camera_id"] },
     "bookings":         { ".indexOn": ["user_id", "status"] },
     "vehicles":         { ".indexOn": ["owner_uid"] },
-    "parking_sessions": { ".indexOn": ["owner_uid"] }
+    "parking_sessions": { ".indexOn": ["owner_uid"] },
+    "visits":           { ".indexOn": ["facility_id"] },
+    "activity_log":     { ".indexOn": ["facility_id"] }
   }
 }
