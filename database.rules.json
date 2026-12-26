@@ -1,0 +1,19 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "public_slots": {
+      ".read": true,
+      ".indexOn": ["facility_id", "zone", "status"]
+    },
+    "facility_summary": {
+      ".read": true
+    },
+
+    "slots":            { ".indexOn": ["facility_id", "camera_id"] },
+    "bookings":         { ".indexOn": ["user_id", "status"] },
+    "vehicles":         { ".indexOn": ["owner_uid"] },
+    "parking_sessions": { ".indexOn": ["owner_uid"] }
+  }
+}

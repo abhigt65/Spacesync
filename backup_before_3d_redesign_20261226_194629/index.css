@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-navy-900 text-slate-100 antialiased; }
+}
+
+@layer components {
+  .card { @apply bg-navy-800 border border-white/10 rounded-2xl; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-cyan-400 text-navy-900 hover:bg-cyan-300; }
+  .btn-ghost { @apply btn bg-white/5 text-slate-200 border border-white/10 hover:bg-white/10; }
+  .input { @apply w-full rounded-xl bg-navy-900 border border-white/10 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400; }
+  .label { @apply block mb-1.5 text-xs font-medium text-slate-400; }
+}
+
+/* CCTV-style simulated effects */
+.cctv-grid {
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.cctv-scan {
+  background: linear-gradient(to bottom, transparent, rgba(34, 211, 238, 0.12), transparent);
+  animation: scan 5s linear infinite;
+}
+@keyframes scan { from { top: -4rem; } to { top: 100%; } }
+@keyframes dash { to { stroke-dashoffset: -32; } }
+.map-path { animation: dash 1s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cctv-scan, .map-path, .animate-pulse { animation: none; }
+}
+
+
+/* Live parking simulator motion */
+.parking-slot {
+  transition: transform 220ms ease, box-shadow 220ms ease, background-color 350ms ease, border-color 350ms ease;
+  animation: bay-arrive 420ms ease both;
+}
+.parked-car { animation: car-settle 520ms cubic-bezier(.2,.8,.2,1) both; }
+.selected-slot { box-shadow: 0 0 22px rgba(34,211,238,.28); }
+.parking-road {
+  background: repeating-linear-gradient(90deg, #111e38 0 34px, #142542 34px 68px);
+}
+.road-center-line {
+  position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed rgba(148,163,184,.38);
+}
+.road-vehicle {
+  position: absolute; z-index: 2; left: -42px; top: 50%; color: #67e8f9;
+  transform: translateY(-50%); filter: drop-shadow(0 0 8px rgba(34,211,238,.55));
+  animation: vehicle-cross 8s linear infinite;
+}
+.road-sensor {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%;
+  color: #6ee7b7; background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.35);
+  animation: sensor-pulse 2s ease-in-out infinite;
+}
+@keyframes vehicle-cross {
+  0% { left: -42px; opacity: 0; }
+  8% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { left: calc(100% + 42px); opacity: 0; }
+}
+@keyframes sensor-pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(52,211,153,.1); }
+  50% { box-shadow: 0 0 0 8px rgba(52,211,153,0); }
+}
+@keyframes car-settle {
+  from { opacity: .25; transform: translateY(-7px) scale(.75); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes bay-arrive {
+  from { opacity: .65; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parking-slot, .parked-car, .road-vehicle, .road-sensor { animation: none !important; transition: none !important; }
+}
