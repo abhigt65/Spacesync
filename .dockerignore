@@ -1,0 +1,13 @@
+.git
+.firebase
+.venv
+node_modules
+dist
+backup_before_3d_redesign_20261226_194629
+tests
+scripts
+secrets
+.env
+.env.*
+__pycache__
+*.py[cod]
