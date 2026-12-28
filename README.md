@@ -250,6 +250,41 @@ The guest capability is stored in this browser so the visitor can retrieve their
 
 Configure a real facility's route geometry with the admin-only `PATCH /api/v1/admin/facilities/{facility_id}/navigation-layout` endpoint. The payload fields are `zone_order`, `entrance_zone`, `aisle_start_x`, `ramp_x`, `aisle_y`, `floor_spacing`, `slot_center_x`, `column_spacing`, and `bay_approach_offset`. These are layout units used by the virtual simulator, not metres. The built-in `MALL-01` demo facility has a marked demo route layout. The simulator draws the aisle and connected-ramp route, but this is not indoor GPS navigation; confirm the route geometry against the physical facility before using it for real drivers. Camera hardware/YOLO is still needed to change a reserved bay to physically Occupied when a vehicle arrives.
 
+## Deploy frontend and backend from GitHub
+
+`.github/workflows/deploy.yml` deploys the FastAPI backend to Cloud Run and the
+Vite frontend to Firebase Hosting when changes are pushed to `master` (or when
+manually run from the Actions tab). Firebase Hosting forwards `/api/**` to the
+`parkvision-api` Cloud Run service in `us-central1`, so the browser uses the
+same origin for the frontend and API.
+
+Before the first deployment:
+
+1. In Google Cloud project `parkvision-809bc` (or set the repository variable
+   `GCP_PROJECT_ID` to another project), enable Cloud Run, Cloud Build, Artifact
+   Registry, and Firebase Hosting APIs.
+2. Create a deployment service account with permission to deploy Cloud Run
+   services, run Cloud Build, act as the Cloud Run runtime service account, and
+   deploy Firebase Hosting. Save its JSON key as the GitHub Actions secret
+   `GCP_DEPLOY_CREDENTIALS_JSON`.
+3. Add GitHub Actions secret `FIREBASE_DATABASE_URL` with the Realtime Database
+   URL. Add `FIREBASE_ADMIN_CREDENTIALS_BASE64` with the base64-encoded Firebase
+   Admin service-account JSON. For example, in PowerShell:
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("secrets\serviceAccountKey.json"))
+   ```
+   Keep the generated value in GitHub Secrets; do not commit it.
+4. Optionally add repository variables `VITE_FIREBASE_API_KEY`,
+   `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`,
+   `VITE_FIREBASE_APP_ID`, and `VITE_FIREBASE_DATABASE_URL` to enable the
+   browser's Firebase realtime listener. The frontend can still poll the API
+   without these values. `VITE_FACILITY_ID` defaults to `MALL-01`.
+
+The workflow sets the backend to Firebase mode and production mode. Cloud Run
+is publicly reachable so Firebase Hosting can proxy browser requests; the API
+still enforces authentication and authorization on protected endpoints. Do not
+put service-account credentials in frontend variables or repository files.
+
 
 ## Automatic parking upgrade
 See `UPGRADE_REPORT.md` for setup, API and limits.
