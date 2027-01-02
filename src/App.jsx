@@ -11,6 +11,7 @@ import Activity from './pages/Activity.jsx';
 import AllocateParking from './pages/AllocateParking.jsx';
 import Operator from './pages/Operator.jsx';
 import { useParking } from './context/ParkingContext.jsx';
+import CustomerSession from './pages/CustomerSession.jsx';
 
 export default function App() {
   const { mode } = useParking();
@@ -19,6 +20,7 @@ export default function App() {
   const demoOnly = (page) => (mode === 'demo' ? page : <Navigate to="/find" replace />);
   return (
     <Routes>
+      <Route path="/customer/session" element={<CustomerSession />} />
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
         <Route path="live" element={<LiveParking />} />
