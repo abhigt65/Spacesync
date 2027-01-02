@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CarFront, CircleCheck, MapPin, Navigation, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CircleCheck, MapPin, Navigation, ShieldCheck } from 'lucide-react';
 import IsoGarage from '../components/IsoGarage';
 import PageHeader from '../components/PageHeader';
 import { useSite } from '../site';
@@ -67,7 +67,7 @@ export default function CustomerSession() {
           <div>
             <h2 className="font-semibold">Parking verification</h2>
             <p className="mt-1 text-sm text-slate-300">After you park, the inside camera and slot sensor must confirm the actual bay. Your assigned slot is not marked as verified until those checks are received.</p>
-            <p className="mt-2 text-xs text-amber-200">Current status: ${session.verification_status === "verified" ? "Verified" : "Waiting for camera and sensor verification"}</p>
+            <p className="mt-2 text-xs text-amber-200">Current status: {session.verification_status === "verified" ? "Verified" : "Waiting for camera and sensor verification"}</p>
           </div>
         </div>
       </section>
