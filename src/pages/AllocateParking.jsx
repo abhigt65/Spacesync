@@ -43,6 +43,16 @@ export default function AllocateParking() {
       navigation_route: buildIndoorRoute(slot || { id: session.slot_id, zone: session.slot_id[0] }),
     };
     applyAllocation(allocation);
+    if (method === 'qr_auto') {
+      // The QR scan is a driver journey: keep it inside this app, but do not send
+      // customers to the staff Live Parking screen.
+      localStorage.setItem('spacesync-customer-parking', JSON.stringify({
+        ...allocation, actual_slot_id: null, verification_status: 'waiting_for_parking',
+        saved_at: Date.now(),
+      }));
+      navigate('/customer/session', { replace: true });
+      return;
+    }
     navigate(`/live?slot=${encodeURIComponent(allocation.slot_id)}`, { state: { allocation }, replace: true });
   };
 
